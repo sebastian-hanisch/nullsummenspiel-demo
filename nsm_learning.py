@@ -86,7 +86,7 @@ def _finish(steps, ea, el, sx, sy, wsum, x, y, firsts_x, firsts_y) -> Run:
 
 def regret_matching(A, rounds: int, start: Start, plus: bool = False) -> Run:
     """Regret Matching (plus=False) bzw. RM+ (plus=True: Regrets auf null abgeschnitten, Durchschnitt mit Gewicht t). Erwartete Auszahlungen (volle Information).
-    RM+ ist aus dem Gedächtnis umgesetzt (Quelle nicht eingesehen); gleichzeitige Aktualisierung beider Seiten."""
+    Abschneiden und lineares Gewicht wie bei Tammelin (2014, arXiv:1407.5042) mit Verzögerung d = 0; CFR+ aktualisiert dort abwechselnd, hier beide Seiten gleichzeitig."""
     A = np.asarray(A, float)
     m, n = A.shape
     steps, index, ea, el = _recorder(A, rounds)

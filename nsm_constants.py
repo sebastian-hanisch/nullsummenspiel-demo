@@ -138,8 +138,8 @@ ASSUMPTIONS_MARKDOWN = """
 **Grenzen**
 - Die Zahlen der Experimente gelten für die genannten Zufallsfamilien: Einträge gleichverteilt in [0, 1) bzw. Routenwerte gleichverteilt in einem Bereich, jeweils mit festen Zufalls-Seeds. Für andere Familien sind sie nicht gemessen.
 - Es sind drei Zähler (Häufigkeit, Fenster mit 20 Sendungen, Folge) und vier Muster des Verladers gemessen. Dass es vor allem am Zählertyp hängt, ob ein Muster ausgenutzt wird, und dass die Gleichstandsregel nur die Höhe verschiebt, gilt für diese Zähler und diese Muster.
-- Die Aufzählung der Gleichgewichte allgemeiner Spiele geht bis n = 8 Aktionen je Spieler; sie ist für nicht entartete Spiele vollständig. Eine Familie von Spielen, in denen Lemke–Howson lange Pfade braucht, ist nicht gebaut, und die Aussagen „PPAD-vollständig“ und „im ungünstigsten Fall exponentiell“ stehen nur als Literaturzeile.
-- Regret Matching+ (RM+) ist aus dem Gedächtnis umgesetzt und seine Quelle nicht eingesehen. Alle Literaturangaben (Minimax-Satz, Fictitious Play, Regret Matching, Lemke–Howson, Komplexität) sind nicht im Volltext gelesen.
+- Die Aufzählung der Gleichgewichte allgemeiner Spiele geht bis n = 8 Aktionen je Spieler; sie ist für nicht entartete Spiele vollständig. Eine Familie von Spielen, in denen Lemke–Howson lange Pfade braucht, ist nicht gebaut, die Aussagen „PPAD-vollständig“ und „im ungünstigsten Fall exponentiell“ stammen aus der Literatur und sind hier nicht nachgemessen.
+- Regret Matching+ (RM+) folgt Tammelin (2014) beim Abschneiden und beim linearen Gewicht; anders als das dortige CFR+ aktualisiert die Demo beide Seiten gleichzeitig.
 - Keine Daten echter Verlader, Kontrollen oder Menschenexperimente.
 
 **Bekannte Probleme und Unsicherheiten**
@@ -180,7 +180,7 @@ $$ \min\, w \quad \text{u. d. N.} \quad \sum_j A_{ij}\, y_j \le w \;\; (i = 1, \
 
 $$ \varepsilon(x, y) = \max_i\, (A\,y)_i - \min_j\, (x^\top A)_j \;\ge\; 0 $$
 
-**Sattelpunkt** in einem Zufallsspiel $n \times n$ mit stetigen Einträgen (eigene Herleitung, in Messung und Test bestätigt):
+**Sattelpunkt** in einem Zufallsspiel $n \times n$ mit unabhängigen, gleich verteilten stetigen Einträgen (eigene Herleitung, in Messung und Test bestätigt):
 
 $$ \Pr[\text{Sattelpunkt}] = \frac{(n!)^2}{(2n-1)!} $$
 
@@ -194,9 +194,9 @@ Wird ein $y_i$ negativ, ist die Route zu billig: sie wird weggelassen, kleinster
 
 $$ p_{t+1}(i) = \frac{\max\big(R_t(i),\, 0\big)}{\sum_k \max\big(R_t(k),\, 0\big)}, \qquad R_t^{+}(i) = \max\big(R_{t-1}^{+}(i) + u_t(i) - \langle p_t, u_t\rangle,\; 0\big) $$
 
-**Multiplicative Weights (Hedge)** mit Lernrate vom Horizont, und die (aus dem Gedächtnis angesetzte, im Test als Band geprüfte) Schranke für die Ausnutzbarkeit des Durchschnitts bei Start in der Gleichverteilung:
+**Multiplicative Weights (Hedge)** mit Startmischung $p_1$ und Lernrate vom Horizont, und die Schranke für die Ausnutzbarkeit des Durchschnitts bei Start in der Gleichverteilung (mit Hoeffdings Lemma, siehe [Bubeck und Cesa-Bianchi 2012](https://arxiv.org/abs/1204.5721) Abschnitt 2.2, ist der Regret jeder Seite höchstens $\ln N/\eta + \eta T \Delta^2/8$, und die Ausnutzbarkeit ist die Summe beider Regrets geteilt durch $T$; im Test als Band geprüft):
 
-$$ p_t(i) \propto \exp\Big(\eta \sum_{s<t} u_s(i)\Big), \qquad \eta = \frac{1}{\Delta}\sqrt{\frac{8 \ln N}{T}}, \qquad \varepsilon(\bar x_T, \bar y_T) \le \Delta \Big(\sqrt{\tfrac{\ln m}{2T}} + \sqrt{\tfrac{\ln n}{2T}}\Big) $$
+$$ p_t(i) \propto p_1(i)\, \exp\Big(\eta \sum_{s<t} u_s(i)\Big), \qquad \eta = \frac{1}{\Delta}\sqrt{\frac{8 \ln N}{T}}, \qquad \varepsilon(\bar x_T, \bar y_T) \le \Delta \Big(\sqrt{\tfrac{\ln m}{2T}} + \sqrt{\tfrac{\ln n}{2T}}\Big) $$
 
 **Fictitious Play:** beste Antwort auf die Häufigkeiten $\hat y_t$ der bisherigen Aktionen des Gegners (Gleichstand: kleinster Index):
 
@@ -208,5 +208,5 @@ $$ x_i > 0 \;\Rightarrow\; (A\,y)_i = \max_k (A\,y)_k, \qquad y_j > 0 \;\Rightar
 
 **Schätzen aus Beobachtungen:** der Beobachter sieht $T$ Züge der festen Mischung $y$ des Gegners, bildet die Häufigkeiten $\hat y$ und spielt $\arg\max_i (A\,\hat y)_i$; sein Gewinn gegenüber dem Wert ist $(A\,y)_i - v$.
 
-**Quellen.** Die Formeln sind durch die unabhängigen Rechenwege der Tests (exakte Brüche, Zertifikat, Aufzählung aller Stützenpaare, Schleifenfassungen der Lernverfahren) und die Messreihen gestützt. Literaturangaben (von Neumann 1928, Minimax-Satz; Dantzig, LP-Dualität; Robinson 1951, Fictitious Play im Nullsummenspiel; Shapley 1964, Gegenbeispiel; Hart und Mas-Colell 2000, Regret Matching; Tammelin, RM+; Lemke und Howson 1964; Savani und von Stengel 2006; Chen und Deng; Daskalakis, Goldberg und Papadimitriou) wurden für diese Demo nicht im Volltext gelesen und stammen aus dem Gedächtnis.
+**Quellen.** Die Formeln sind durch die unabhängigen Rechenwege der Tests (exakte Brüche, Zertifikat, Aufzählung aller Stützenpaare, Schleifenfassungen der Lernverfahren) und die Messreihen gestützt. Gelesen bei [Shoham und Leyton-Brown](http://www.masfoundations.org), *Multiagent Systems* (2009): Minimax-Satz (von Neumann 1928, Theorem 3.4.4), das Nullsummenspiel als lineares Programm (4.1), Lemke–Howson und die Komplexität (4.2, 4.7), Fictitious Play mit dem Gegenbeispiel nach Shapley (7.2) und Regret Matching nach Hart und Mas-Colell (7.5, 7.8). RM+: [Tammelin 2014](https://arxiv.org/abs/1407.5042). Die dort genannten Originalarbeiten sind nach diesen Quellen zitiert.
 """

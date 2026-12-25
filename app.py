@@ -103,8 +103,8 @@ Die Matrix **A** hat eine Zeile je Route des Verladers und eine Spalte je geprü
 | **Minimax-Satz, Wert des Spiels** | Das beste Garantierte des Verladers und das beste Zugelassene des Kontrolleurs sind gleich: der Wert des Spiels. Beides ist ein lineares Programm, und die beiden Programme sind dual zueinander. |
 | **Indifferenz** | Im Gleichgewicht zahlt jede Route, die der Verlader benutzt, gegen die Strategie des Kontrolleurs gleich viel; deshalb lohnt sich keine Abweichung. |
 | **Ausnutzbarkeit** | Wie viel ein Paar (x, y) von Strategien dem Gegner anbietet: was die beste Antwort auf y dem Verlader bringt, minus was die beste Antwort auf x dem Kontrolleur lässt. Null genau im Gleichgewicht. |
-| **Regret Matching, RM+** | Jede Seite spielt die Aktionen mit positivem Regret (was ihr gegenüber der gespielten Mischung entgangen ist) im Verhältnis dieses Regrets; RM+ schneidet negativen Regret auf null ab und gewichtet den Durchschnitt linear. |
-| **Multiplicative Weights (Hedge)** | Wahrscheinlichkeit proportional zu exp(η · Summe der bisherigen Auszahlungen) mit einer Lernrate η, die vom Horizont abhängt. |
+| **Regret Matching, RM+** | Jede Seite spielt die Aktionen mit positivem Regret (was ihr gegenüber der gespielten Mischung entgangen ist) im Verhältnis dieses Regrets; RM+ schneidet negativen Regret auf null ab und gewichtet den Durchschnitt linear (Tammelin 2014; dort aktualisieren die Seiten abwechselnd, hier gleichzeitig). |
+| **Multiplicative Weights (Hedge)** | Wahrscheinlichkeit proportional zur Startmischung mal exp(η · Summe der bisherigen Auszahlungen), mit einer Lernrate η, die vom Horizont abhängt. |
 | **Fictitious Play** | Jede Seite spielt die beste Antwort auf die Häufigkeiten, mit denen der Gegner bisher gespielt hat. |
 | **Durchschnitt, letzte Iteration** | Die Durchschnittsstrategie ist das Mittel aller gespielten Strategien; die letzte Iteration ist die Strategie der Runde t selbst. |
 | **Lemke–Howson** | Ein Pivotverfahren für Zwei-Personen-Spiele: Es startet bei einem Anfangslabel und folgt einem Pfad bis zu einem Nash-Gleichgewicht. |
@@ -126,7 +126,7 @@ with st.sidebar:
     st.number_input("Zufalls-Seed des Spiels", *bounds("game_seed_input"), key="game_seed_input", step=1, help="Wirkt im Zufallsspiel m × n.")
     st.button("🎲 Neues Zufallsspiel", width="stretch", on_click=randomize_game_seed)
     st.header("📈 Lernen")
-    st.selectbox("Lernverfahren", list(C.LEARN_METHODS), format_func=C.LEARN_METHODS.get, key="learn_select", help="Wirkt im Reiter Lernen. RM+ ist aus dem Gedächtnis umgesetzt (Quelle nicht eingesehen).")
+    st.selectbox("Lernverfahren", list(C.LEARN_METHODS), format_func=C.LEARN_METHODS.get, key="learn_select", help="Wirkt im Reiter Lernen. RM+ folgt Tammelin (2014), hier mit gleichzeitiger Aktualisierung beider Seiten.")
     st.radio("Start", list(C.STARTS), format_func=C.STARTS.get, key="start_radio", help="Zufallsstart: beide Seiten beginnen mit einer zufälligen Mischung. Gleichverteilung: Wer dort schon im Gleichgewicht ist, bewegt sich bei Regret Matching, RM+ und Multiplicative Weights nicht. Wirkt im Reiter Lernen.")
     st.slider("Lernrunden", *bounds("rounds_slider"), step=100, key="rounds_slider", help="Bei Multiplicative Weights ist die Rundenzahl der Horizont der Lernrate. Wirkt im Reiter Lernen.")
     st.header("👀 Beobachter")
@@ -348,7 +348,7 @@ with tabs[2]:
                    + "; ".join(f"Runden {k.replace('-', ' bis ')}: {de(v[0])} bis {de(v[1])}" for k, v in shapley["windows"].items())
                    + f". Regret Matching (Start (0,5; 0,3; 0,2) gegen (0,2; 0,3; 0,5)), 10 000 Runden: Nash-Lücke des Durchschnitts {de(shapley['rm_gap_avg'])}, der letzten Iteration {de(shapley['rm_gap_last'])}.")
         _show(ev.verdict_e4(rows4, nulls, big, shapley))
-    st.info("Literatur, nicht nachgemessen und nicht im Volltext gelesen: Das Finden eines Nash-Gleichgewichts in allgemeinen Zwei-Personen-Spielen gilt als PPAD-vollständig (Chen und Deng; Daskalakis, Goldberg, Papadimitriou), und Lemke–Howson braucht im ungünstigsten Fall exponentiell viele Schritte (Savani und von Stengel 2006). "
+    st.info("Aus der Literatur, hier nicht nachgemessen: Das Finden eines Nash-Gleichgewichts in allgemeinen Zwei-Personen-Spielen ist PPAD-vollständig (Chen und Deng 2006; Daskalakis, Goldberg und Papadimitriou 2006), und es gibt Spiele, in denen alle Lemke–Howson-Pfade exponentiell lang sind (Savani und von Stengel 2004); zusammengefasst bei Shoham und Leyton-Brown, Multiagent Systems, Abschnitte 4.2 und 4.7. "
             "Die Messreihe oben zeigt das nicht: Sie hat kurze Pfade in Zufallsspielen (zum ungünstigsten Fall ist nichts gemessen), und die Familie der schlechten Spiele ist nicht gebaut.")
 
 st.markdown("---")
@@ -361,10 +361,10 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Eine Kontrollstelle, ein Zug** | Mit mehreren Kontrollstellen oder Ressourcen ändert sich das Spiel (Zuordnung von Kontrollen); die Demo rechnet nur den Fall mit einer Prüfung | – |
-| **Der Kontrolleur legt sich nicht vorher fest** | Wer sich zuerst festlegt und der andere reagiert, hat ein anderes Spiel (Stackelberg); im Nullsummenspiel ist das Festlegen nicht schädlich, in allgemeinen Spielen schon | `stackelberg-demo` (reine Strategien) |
+| **Der Kontrolleur legt sich nicht vorher fest** | Wer sich zuerst festlegt und der andere reagiert, hat ein anderes Spiel (Stackelberg); im Nullsummenspiel schadet es nicht, die eigene Mischung vorab offenzulegen (Minimax-Satz), in allgemeinen Spielen kann die Festlegung das Ergebnis ändern | `stackelberg-demo` (reine Strategien) |
 | **Erwartungswerte statt Tagesstreuung** | Zufall als Aufteilen derselben Sendung liefert im Erwartungswert dasselbe, die Streuung eines Tages ist eine andere; die Demo rechnet Erwartungswerte | – |
-| **Volle Kenntnis der Matrix, keine verdeckte Information** | Spiele mit Zügen nacheinander und ungleich verteilter Information (Spielbaum, Informationsmengen) brauchen eigene Verfahren; hier nicht gebaut | – |
-| **Nullsumme** | In Spielen mit gemeinsamem Gewinn oder Verlust kann es mehrere Gleichgewichte geben, und Lernen findet sie nicht von selbst (Reiter Allgemeine Spiele, am Shapley-Beispiel gemessen) | – |
+| **Volle Kenntnis der Matrix, keine verdeckte Information** | Spiele mit Zügen nacheinander und ungleich verteilter Information (Spielbaum, Informationsmengen) haben eigene Darstellungen und Verfahren (Sequenzform, Counterfactual Regret Minimization); hier nicht gebaut | – |
+| **Nullsumme** | In Spielen mit gemeinsamem Gewinn oder Verlust kann es mehrere Gleichgewichte geben, und Lernverfahren müssen keines finden (Reiter Allgemeine Spiele: am Shapley-Beispiel, das genau eines hat, gemessen) | – |
 | **Die Gleichverteilung als Zufallsmodell der Matrizen** | Die Zahlen der Experimente gelten für Zufallsspiele mit gleichverteilten Einträgen und gleichverteilten Routenwerten, nicht für beliebige Spiele | – |
 | **Keine Daten echter Kontrollen** | Die Experimente zeigen das Modell, nicht das Verhalten von Betrieben oder Kontrolleuren | – |
 """
