@@ -91,6 +91,17 @@ der Expander **📐 Mathematische Formulierung**. **Eigennutz und ein mitdenkend
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/zufall-mit-absicht-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Verlader schickt eine Sendung über eine von mehreren Routen, ein Kontrolleur prüft eine Route. Wird die Route der Sendung geprüft, ist sie verloren. Wer immer dieselbe Route nimmt und dabei durchschaut wird, verliert jedes Mal. Wer mit den richtigen Chancen lost, sichert sich im Mittel einen festen Wert, den der Kontrolleur nicht drücken kann, und gegen einen richtig losenden Kontrolleur ist auch nicht mehr zu holen. Die Demo rechnet diese Chancen aus, zeigt, welche Faustregeln sich ausnutzen lassen, lässt Kontrolleure mit verschiedenem Gedächtnis gegen Muster antreten und zeigt, wie sich Lernverfahren im Durchschnitt dem Gleichgewicht nähern. Es ist ein vereinfachtes Modell mit einer Prüfung und bekannten Werten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/zufall-mit-absicht-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert ein Nullsummenspiel mit gemischten Strategien", expanded=True):
     st.markdown(
         r"""
@@ -376,6 +387,24 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/zufall-mit-absicht-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist die Matrix $A$ der Auszahlungen an den Verlader, der sie groß halten will; der Kontrolleur will sie klein halten. Gesucht sind die gemischten Strategien beider Seiten und der Wert $v$ des Spiels.
+
+| Symbol | Bedeutung |
+|---|---|
+| $A_{ij}$ | Auszahlung an den Verlader, wenn er Zeile $i$ wählt und der Kontrolleur Spalte $j$ |
+| $x$, $y$ | gemischte Strategie des Verladers und des Kontrolleurs |
+| $v$ | Wert des Spiels |
+| $v_i$ | Wert der Route $i$ (Verstecken und Suchen) |
+| $\varepsilon(x, y)$ | Ausnutzbarkeit eines Strategiepaares, null genau im Gleichgewicht |
+| $R_t(i)$ | Regret der Aktion $i$ nach Runde $t$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/zufall-mit-absicht-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(C.MATH_MARKDOWN)
 
 st.markdown("---")
